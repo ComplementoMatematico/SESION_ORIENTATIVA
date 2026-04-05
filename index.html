@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelos con EDOs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+  :root {
+    --bg:        #0f0f11;
+    --bg2:       #16161a;
+    --bg3:       #1e1e24;
+    --border:    rgba(255,255,255,.08);
+    --border2:   rgba(255,255,255,.14);
+    --text:      #e8e6de;
+    --muted:     #8a8880;
+    --accent1:   #e85d2f;   /* Newton — rojo-naranja */
+    --accent2:   #4caf7d;   /* Verhulst — verde */
+    --accent3:   #5b9bd5;   /* Tanques — azul */
+    --accent1l:  rgba(232,93,47,.15);
+    --accent2l:  rgba(76,175,125,.15);
+    --accent3l:  rgba(91,155,213,.15);
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body:    'Outfit', sans-serif;
+    --font-mono:    'DM Mono', monospace;
+    --radius:    10px;
+    --radius-lg: 16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;line-height:1.7;min-height:100vh}
+
+  /* ── HEADER ── */
+  .header{
+    padding:2.5rem 2rem 0;
+    max-width:1000px;margin:0 auto;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;
+    flex-wrap:wrap;
+  }
+  .header-title{font-family:var(--font-display);font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;font-weight:400}
+  .header-title em{font-style:italic;color:var(--muted)}
+  .header-sub{color:var(--muted);font-size:14px;max-width:360px;padding-top:.4rem}
+  .dot-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-family:var(--font-mono);
+    background:var(--bg3);border:0.5px solid var(--border2);border-radius:20px;padding:4px 10px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%}
+
+  /* ── TABS ── */
+  .tabs-wrap{
+    max-width:1000px;margin:2rem auto 0;padding:0 2rem;
+    display:flex;gap:4px;border-bottom:0.5px solid var(--border);
+  }
+  .tab-btn{
+    font-family:var(--font-body);font-size:13px;font-weight:500;
+    padding:9px 18px;cursor:pointer;border:none;background:transparent;
+    color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;
+    transition:color .2s, border-color .2s;white-space:nowrap;
+  }
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--text);border-bottom-color:var(--text)}
+  .tab-btn[data-t="0"].active{color:var(--accent1);border-bottom-color:var(--accent1)}
+  .tab-btn[data-t="1"].active{color:var(--accent2);border-bottom-color:var(--accent2)}
+  .tab-btn[data-t="2"].active{color:var(--accent3);border-bottom-color:var(--accent3)}
+
+  /* ── MAIN LAYOUT ── */
+  .main{max-width:1000px;margin:0 auto;padding:2rem 2rem 4rem}
+  .panel{display:none;animation:fadeUp .35s ease both}
+  .panel.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── SECTION HERO ── */
+  .hero{
+    display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start;
+    background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);
+    padding:1.5rem;margin-bottom:1rem;
+  }
+  .hero h1{font-family:var(--font-display);font-size:clamp(1.3rem,3vw,1.9rem);font-weight:400;line-height:1.2}
+  .hero p{color:var(--muted);font-size:14px;margin-top:.5rem;max-width:560px}
+  .tag{font-size:11px;font-family:var(--font-mono);padding:4px 10px;border-radius:6px;
+    white-space:nowrap;font-weight:500;align-self:start;margin-top:4px}
+  .tag-red{background:var(--accent1l);color:var(--accent1);border:0.5px solid rgba(232,93,47,.3)}
+  .tag-green{background:var(--accent2l);color:var(--accent2);border:0.5px solid rgba(76,175,125,.3)}
+  .tag-blue{background:var(--accent3l);color:var(--accent3);border:0.5px solid rgba(91,155,213,.3)}
+
+  /* ── CARDS ── */
+  .card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+  .card h2{font-size:13px;font-family:var(--font-mono);font-weight:500;color:var(--muted);
+    letter-spacing:.06em;text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+  .card h2::before{content:'';display:block;width:18px;height:1px;background:var(--muted)}
+  .card p{color:var(--muted);font-size:14px;line-height:1.7}
+
+  /* ── MATH ── */
+  .math-box{
+    background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);
+    padding:.9rem 1.2rem;margin:.6rem 0;text-align:center;overflow-x:auto;
+  }
+  .math-box.highlight-box{border-color:var(--accent-curr, var(--muted))}
+  .katex{color:var(--text)!important;font-size:1.05em}
+  .katex .mord, .katex .mbin, .katex .mrel, .katex .mop, .katex .minner{color:var(--text)!important}
+
+  /* ── STEPS ── */
+  .steps{display:flex;flex-direction:column;gap:.5rem}
+  .step{
+    display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;
+    background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);padding:.85rem 1rem;
+  }
+  .step-n{font-family:var(--font-mono);font-size:11px;color:var(--muted);padding-top:3px;white-space:nowrap}
+  .step-body .math-box{margin:.3rem 0;padding:.6rem 1rem}
+
+  /* ── GRID ── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+
+  /* ── CONTROLS ── */
+  .ctrl-row{display:flex;align-items:center;gap:10px;margin:.45rem 0;font-size:13px}
+  .ctrl-row label{min-width:130px;color:var(--muted);font-size:12px;font-family:var(--font-mono)}
+  .ctrl-row input[type=range]{
+    flex:1;-webkit-appearance:none;appearance:none;height:3px;
+    border-radius:2px;outline:none;cursor:pointer;
+  }
+  .ctrl-row input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:14px;height:14px;border-radius:50%;cursor:pointer;border:2px solid var(--bg);
+  }
+  .ctrl-row span{min-width:44px;text-align:right;font-family:var(--font-mono);font-size:12px;font-weight:500}
+
+  /* per-panel slider accent */
+  #p0 input[type=range]{background:linear-gradient(to right,var(--accent1) var(--pct,50%),var(--border2) var(--pct,50%))}
+  #p0 input[type=range]::-webkit-slider-thumb{background:var(--accent1)}
+  #p1 input[type=range]{background:linear-gradient(to right,var(--accent2) var(--pct,50%),var(--border2) var(--pct,50%))}
+  #p1 input[type=range]::-webkit-slider-thumb{background:var(--accent2)}
+  #p2 input[type=range]{background:linear-gradient(to right,var(--accent3) var(--pct,50%),var(--border2) var(--pct,50%))}
+  #p2 input[type=range]::-webkit-slider-thumb{background:var(--accent3)}
+
+  /* ── CANVAS ── */
+  canvas.chart{width:100%;height:200px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg3);display:block}
+  .anim-wrap{position:relative;width:100%;height:210px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg3);overflow:hidden}
+  .anim-wrap canvas{width:100%;height:100%;display:block}
+  .anim-label{font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:.35rem}
+
+  /* ── UTILITY ── */
+  .divider{height:0.5px;background:var(--border);margin:1rem 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Modelos con <em>Ecuaciones<br>Diferenciales</em></div>
+    <p class="header-sub">Tres modelos clásicos: ley de enfriamiento, crecimiento logístico y mezcla de tanques.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:6px;padding-top:.5rem">
+    <div class="dot-badge"><div class="dot" style="background:var(--accent1)"></div>Newton</div>
+    <div class="dot-badge"><div class="dot" style="background:var(--accent2)"></div>Verhulst</div>
+    <div class="dot-badge"><div class="dot" style="background:var(--accent3)"></div>Mezcla</div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <button class="tab-btn active" data-t="0" onclick="showTab(0)">① Enfriamiento de Newton</button>
+  <button class="tab-btn" data-t="1" onclick="showTab(1)">② Ecuación de Verhulst</button>
+  <button class="tab-btn" data-t="2" onclick="showTab(2)">③ Mezcla de Tanques</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══════ PANEL 0 — NEWTON ═══════ -->
+  <div class="panel active" id="p0">
+    <div class="hero">
+      <div>
+        <h1>Ley de enfriamiento<br>y calentamiento de Newton</h1>
+        <p>La tasa de cambio de temperatura de un objeto es proporcional a la diferencia entre su temperatura y la del medio ambiente que lo rodea.</p>
+      </div>
+      <span class="tag tag-red">EDO lineal · 1er orden</span>
+    </div>
+
+    <!-- Modelo -->
+    <div class="card">
+      <h2>Modelo — EDO</h2>
+      <div class="math-box highlight-box" style="--accent-curr:var(--accent1)" id="m_newton_ode"></div>
+      <p style="margin-top:.7rem">
+        <strong style="color:var(--text)">T(t)</strong> temperatura del objeto &nbsp;·&nbsp;
+        <strong style="color:var(--text)">T<sub>m</sub></strong> temperatura del medio &nbsp;·&nbsp;
+        <strong style="color:var(--text)">k &gt; 0</strong> constante de enfriamiento
+      </p>
+    </div>
+
+    <!-- Utilidad -->
+    <div class="card">
+      <h2>Utilidad</h2>
+      <p>Medicina forense (estimación del tiempo de muerte), gastronomía (enfriamiento de alimentos), ingeniería (diseño de sistemas de refrigeración y disipadores de calor), meteorología y climatización de edificios. El modelo es igualmente válido para el <strong style="color:var(--text)">calentamiento</strong> cuando T(t) &lt; T<sub>m</sub>.</p>
+    </div>
+
+    <!-- Resolución PVI -->
+    <div class="card">
+      <h2>Resolución del PVI</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="step-n">Paso 1<br>Separación</span>
+          <div class="step-body"><div class="math-box" id="m_n1"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 2<br>Integración</span>
+          <div class="step-body"><div class="math-box" id="m_n2"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 3<br>Solución general</span>
+          <div class="step-body"><div class="math-box" id="m_n3"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 4<br>C.I. T(0)=T₀</span>
+          <div class="step-body"><div class="math-box" id="m_n4"></div></div>
+        </div>
+        <div class="step" style="border-color:var(--accent1)">
+          <span class="step-n" style="color:var(--accent1)">PVI</span>
+          <div class="step-body"><div class="math-box highlight-box" style="--accent-curr:var(--accent1)" id="m_n5"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulación -->
+    <div class="grid2">
+      <div class="card">
+        <h2>Simulación</h2>
+        <div class="ctrl-row"><label>T₀ — Temp. inicial (°C)</label><input type="range" min="-20" max="120" value="90" id="n_T0" oninput="updateNewton(this)"><span id="n_T0v">90</span></div>
+        <div class="ctrl-row"><label>Tₘ — Temp. ambiente (°C)</label><input type="range" min="-20" max="60"  value="20" id="n_Tm" oninput="updateNewton(this)"><span id="n_Tmv">20</span></div>
+        <div class="ctrl-row"><label>k — constante (×0.01)</label><input type="range" min="1"  max="30" value="8"  id="n_k"  oninput="updateNewton(this)"><span id="n_kv">0.08</span></div>
+        <canvas class="chart" id="n_chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Animación</h2>
+        <div class="anim-wrap"><canvas id="n_anim"></canvas></div>
+        <p class="anim-label">Color del objeto → temperatura actual; partículas → flujo de calor</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PANEL 1 — VERHULST ═══════ -->
+  <div class="panel" id="p1">
+    <div class="hero">
+      <div>
+        <h1>Ecuación logística<br>de Verhulst</h1>
+        <p>Modela el crecimiento poblacional limitado por una capacidad de carga K. El crecimiento se desacelera conforme la población se acerca al límite del entorno.</p>
+      </div>
+      <span class="tag tag-green">EDO no lineal · Bernoulli</span>
+    </div>
+
+    <div class="card">
+      <h2>Modelo — EDO</h2>
+      <div class="math-box highlight-box" style="--accent-curr:var(--accent2)" id="m_verhulst_ode"></div>
+      <p style="margin-top:.7rem">
+        <strong style="color:var(--text)">P(t)</strong> tamaño de la población &nbsp;·&nbsp;
+        <strong style="color:var(--text)">r &gt; 0</strong> tasa intrínseca de crecimiento &nbsp;·&nbsp;
+        <strong style="color:var(--text)">K</strong> capacidad de carga
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Utilidad</h2>
+      <p>Ecología (dinámica de especies animales y vegetales), epidemiología (propagación de epidemias con inmunidad de rebaño), economía (saturación de mercados), oncología (crecimiento tumoral), demografía y modelado de difusión de tecnologías. Es el modelo de referencia en <strong style="color:var(--text)">dinámica de poblaciones</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Resolución del PVI</h2>
+      <div class="steps">
+        <div class="step">
+          <span class="step-n">Paso 1<br>Separación</span>
+          <div class="step-body"><div class="math-box" id="m_v1"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 2<br>Frac. parciales</span>
+          <div class="step-body"><div class="math-box" id="m_v2"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 3<br>Integración</span>
+          <div class="step-body"><div class="math-box" id="m_v3"></div></div>
+        </div>
+        <div class="step">
+          <span class="step-n">Paso 4<br>Despejar P(t)</span>
+          <div class="step-body"><div class="math-box" id="m_v4"></div></div>
+        </div>
+        <div class="step" style="border-color:var(--accent2)">
+          <span class="step-n" style="color:var(--accent2)">PVI</span>
+          <div class="step-body"><div class="math-box highlight-box" style="--accent-curr:var(--accent2)" id="m_v5"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Simulación</h2>
+        <div class="ctrl-row"><label>P₀ — Pob. inicial</label><input type="range" min="5" max="250" value="20" id="v_P0" oninput="updateVerhulst(this)"><span id="v_P0v">20</span></div>
+        <div class="ctrl-row"><label>K — Cap. de carga</label><input type="range" min="50" max="500" value="200" id="v_K" oninput="updateVerhulst(this)"><span id="v_Kv">200</span></div>
+        <div class="ctrl-row"><label>r — Tasa (×0.01)</label><input type="range" min="1" max="30" value="10" id="v_r" oninput="updateVerhulst(this)"><span id="v_rv">0.10</span></div>
+        <canvas class="chart" id="v_chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Animación</h2>
+        <div class="anim-wrap"><canvas id="v_anim"></canvas></div>
+        <p class="anim-label">Cada punto = un individuo · densidad de color = proximidad a K</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ PANEL 2 — TANQUES ═══════ -->
+  <div class="panel" id="p2">
+    <div class="hero">
+      <div>
+        <h1>Modelo de mezcla —<br>dos tanques interconectados</h1>
+        <p>Sistema acoplado de dos EDOs lineales que describe la cantidad de soluto en dos tanques conectados por tuberías con caudal constante.</p>
+      </div>
+      <span class="tag tag-blue">Sistema de EDOs · Lineal</span>
+    </div>
+
+    <div class="card">
+      <h2>Sistema de EDOs</h2>
+      <div class="math-box highlight-box" style="--accent-curr:var(--accent3)" id="m_mix_sys"></div>
+      <p style="margin-top:.7rem">
+        <strong style="color:var(--text)">Q₁, Q₂</strong> cantidad de soluto en cada tanque (g) &nbsp;·&nbsp;
+        <strong style="color:var(--text)">V</strong> volumen de cada tanque (L) &nbsp;·&nbsp;
+        <strong style="color:var(--text)">r</strong> caudal (L/min) &nbsp;·&nbsp;
+        <strong style="color:var(--text)">c₀</strong> concentración de entrada
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Utilidad</h2>
+      <p>Ingeniería química (reactores en serie, control de concentraciones), farmacología (modelos farmacocinéticos de dos compartimentos para distribución de fármacos en sangre y tejidos), tratamiento y purificación de aguas residuales, modelado de contaminantes en cuerpos de agua interconectados y procesos industriales de mezclado continuo.</p>
+    </div>
+
+    <div class="card">
+      <h2>Resolución por eliminación — estilo Zill (V₁=V₂=V, c₀=0)</h2>
+      <p style="margin-bottom:.8rem">Se elimina una incógnita entre las dos EDOs para obtener una EDO de orden superior en una sola variable, se resuelve y se recupera la otra por sustitución.</p>
+      <div class="steps">
+
+        <div class="step">
+          <span class="step-n">Paso 1<br>Sistema<br>de partida</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Con V₁=V₂=V y sin aporte externo (c₀=0), usando el operador D = d/dt:</p>
+            <div class="math-box" id="m_t1"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 2<br>Notación<br>operatorial</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Se escribe el sistema en notación con el operador D para poder manipularlo algebraicamente:</p>
+            <div class="math-box" id="m_t2"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 3<br>Eliminar Q₂<br>(despejar)</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">De la ecuación (II) se despeja Q₂ en términos de Q₁ y su derivada:</p>
+            <div class="math-box" id="m_t3"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 4<br>Derivar<br>y sustituir</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Se deriva la expresión de Q₂ y se sustituye en la ecuación (I). Esto da una EDO de 2º orden solo en Q₁:</p>
+            <div class="math-box" id="m_t4"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 5<br>Ecuación<br>característica</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">La EDO lineal homogénea de 2º orden tiene ecuación característica:</p>
+            <div class="math-box" id="m_t5"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 6<br>Solución<br>para Q₁</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Las raíces m₁=0 y m₂=−2r/V dan la solución general de Q₁:</p>
+            <div class="math-box" id="m_t6"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 7<br>Recuperar Q₂<br>por sustitución</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Se sustituye Q₁ en la expresión del Paso 3 para obtener Q₂ (sin nuevas constantes):</p>
+            <div class="math-box" id="m_t7"></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <span class="step-n">Paso 8<br>Condiciones<br>iniciales</span>
+          <div class="step-body">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:.3rem">Con Q₁(0)=A y Q₂(0)=B se forma el sistema algebraico y se determinan C₁ y C₂:</p>
+            <div class="math-box" id="m_t8"></div>
+          </div>
+        </div>
+
+        <div class="step" style="border-color:var(--accent3)">
+          <span class="step-n" style="color:var(--accent3)">Solución<br>del PVI</span>
+          <div class="step-body">
+            <div class="math-box highlight-box" style="--accent-curr:var(--accent3)" id="m_t9"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Simulación</h2>
+        <div class="ctrl-row"><label>Q₁(0) — soluto T1 (g)</label><input type="range" min="0" max="200" value="150" id="t_Q1" oninput="updateTanks(this)"><span id="t_Q1v">150</span></div>
+        <div class="ctrl-row"><label>Q₂(0) — soluto T2 (g)</label><input type="range" min="0" max="200" value="0"   id="t_Q2" oninput="updateTanks(this)"><span id="t_Q2v">0</span></div>
+        <div class="ctrl-row"><label>r — caudal (L/min)</label><input type="range" min="1" max="20"  value="6"   id="t_r"  oninput="updateTanks(this)"><span id="t_rv">6</span></div>
+        <canvas class="chart" id="t_chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Animación</h2>
+        <div class="anim-wrap"><canvas id="t_anim"></canvas></div>
+        <p class="anim-label">Azul oscuro = baja concentración · Verde = alta · partículas = flujo</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ─── KaTeX rendering ───
+function K(id, tex, disp=true){
+  try{ katex.render(tex, document.getElementById(id), {displayMode:disp, throwOnError:false}) }catch(e){}
+}
+function renderMath(){
+  // Newton
+  K('m_newton_ode', '\\dfrac{dT}{dt} = -k\\,(T - T_m)');
+  K('m_n1', '\\dfrac{dT}{T - T_m} = -k\\,dt');
+  K('m_n2', '\\ln|T - T_m| = -kt + C_1');
+  K('m_n3', 'T(t) = T_m + C\\,e^{-kt}');
+  K('m_n4', 'T(0) = T_0 \\implies C = T_0 - T_m');
+  K('m_n5', '\\boxed{\\,T(t) = T_m + (T_0 - T_m)\\,e^{-kt}\\,}');
+  // Verhulst
+  K('m_verhulst_ode', '\\dfrac{dP}{dt} = r\\,P\\!\\left(1 - \\dfrac{P}{K}\\right)');
+  K('m_v1', '\\dfrac{dP}{P\\!\\left(1 - P/K\\right)} = r\\,dt');
+  K('m_v2', '\\dfrac{1}{P\\left(1-P/K\\right)} = \\dfrac{1}{P} + \\dfrac{1/K}{1-P/K}');
+  K('m_v3', '\\int\\!\\left(\\dfrac{1}{P} + \\dfrac{1}{K-P}\\right)dP = rt + C \\implies \\ln\\!\\left|\\dfrac{P}{K-P}\\right| = rt + C');
+  K('m_v4', '\\dfrac{P}{K-P} = A\\,e^{rt} \\implies P(t) = \\dfrac{K}{1 + A\\,e^{-rt}}');
+  K('m_v5', '\\boxed{\\,P(t) = \\dfrac{K\\,P_0}{P_0 + (K-P_0)\\,e^{-rt}}\\,}');
+  // Tanques
+  K('m_mix_sys', '\\begin{cases}\\dfrac{dQ_1}{dt} = r\\,c_0 - \\dfrac{r}{V_1}Q_1 + \\dfrac{r}{V_2}Q_2 \\\\[10pt] \\dfrac{dQ_2}{dt} = \\dfrac{r}{V_1}Q_1 - \\dfrac{r}{V_2}Q_2\\end{cases}');
+  // Paso 1 — sistema operatorial
+  K('m_t1', '\\begin{cases}Q_1\'= -\\dfrac{r}{V}Q_1 + \\dfrac{r}{V}Q_2 & \\cdots(\\text{I})\\\\[8pt]Q_2\'= \\dfrac{r}{V}Q_1 - \\dfrac{r}{V}Q_2 & \\cdots(\\text{II})\\end{cases}');
+  // Paso 2 — notación operatorial
+  K('m_t2', '\\left(D + \\tfrac{r}{V}\\right)Q_1 - \\tfrac{r}{V}Q_2 = 0 \\qquad -\\tfrac{r}{V}Q_1 + \\left(D + \\tfrac{r}{V}\\right)Q_2 = 0');
+  // Paso 3 — despejar Q₂ de (II)
+  K('m_t3', 'Q_2 = \\frac{V}{r}\\,Q_1\' + Q_1');
+  // Paso 4 — derivar Q₂ y sustituir en (I)
+  K('m_t4', 'Q_1\'\' + \\frac{2r}{V}\\,Q_1\' = 0');
+  // Paso 5 — ecuación característica
+  K('m_t5', 'm^2 + \\frac{2r}{V}\\,m = 0 \\implies m\\!\\left(m + \\frac{2r}{V}\\right)=0 \\implies m_1 = 0,\\quad m_2 = -\\frac{2r}{V}');
+  // Paso 6 — solución Q₁
+  K('m_t6', 'Q_1(t) = C_1 + C_2\\,e^{-2rt/V}');
+  // Paso 7 — recuperar Q₂
+  K('m_t7', 'Q_2 = \\frac{V}{r}\\,Q_1\' + Q_1 = \\frac{V}{r}\\left(-\\frac{2r}{V}C_2\\,e^{-2rt/V}\\right) + C_1 + C_2\\,e^{-2rt/V} = C_1 - C_2\\,e^{-2rt/V}');
+  // Paso 8 — condiciones iniciales
+  K('m_t8', '\\begin{cases}Q_1(0)=A: & C_1 + C_2 = A\\\\Q_2(0)=B: & C_1 - C_2 = B\\end{cases}\\implies C_1 = \\dfrac{A+B}{2},\\quad C_2 = \\dfrac{A-B}{2}');
+  // Paso 9 — PVI
+  K('m_t9', '\\boxed{\\,Q_1(t) = \\frac{A+B}{2} + \\frac{A-B}{2}\\,e^{-2rt/V},\\qquad Q_2(t) = \\frac{A+B}{2} - \\frac{A-B}{2}\\,e^{-2rt/V}\\,}');
+}
+
+// ─── Tabs ───
+function showTab(i){
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',i===j));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+
+// ─── Slider gradient fill ───
+function syncSlider(el){
+  const min=+el.min, max=+el.max, val=+el.value;
+  el.style.setProperty('--pct',((val-min)/(max-min)*100)+'%');
+}
+
+// ─── Chart helper ───
+function drawChart(id, datasets, tMax, yLabel, yMax, accentColor){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const ctx=el.getContext('2d');
+  const W=el.offsetWidth||400, H=el.offsetHeight||200;
+  el.width=W; el.height=H;
+  const bg='#1e1e24', grid='rgba(255,255,255,.06)', text='#6a6865';
+  const pad={l:44,r:16,t:14,b:32};
+  const pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // grid lines
+  for(let i=0;i<=4;i++){
+    const y=pad.t+ph*(1-i/4);
+    ctx.strokeStyle=grid; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+pw,y); ctx.stroke();
+    ctx.fillStyle=text; ctx.font='10px DM Mono, monospace'; ctx.textAlign='right';
+    ctx.fillText(Math.round(yMax*i/4), pad.l-5, y+4);
+  }
+  for(let i=0;i<=5;i++){
+    const x=pad.l+pw*i/5;
+    ctx.strokeStyle=grid; ctx.lineWidth=0.5;
+    ctx.beginPath(); ctx.moveTo(x,pad.t); ctx.lineTo(x,pad.t+ph); ctx.stroke();
+    ctx.fillStyle=text; ctx.font='10px DM Mono, monospace'; ctx.textAlign='center';
+    ctx.fillText(Math.round(tMax*i/5), x, H-6);
+  }
+  // dataset lines
+  datasets.forEach(ds=>{
+    ctx.beginPath(); ctx.strokeStyle=ds.color; ctx.lineWidth=2; ctx.lineJoin='round';
+    ds.pts.forEach((p,i)=>{
+      const x=pad.l+p.t/tMax*pw;
+      const y=pad.t+ph*(1-Math.max(0,Math.min(p.v,yMax))/yMax);
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    if(ds.fill){
+      ctx.lineTo(pad.l+ds.pts[ds.pts.length-1].t/tMax*pw, pad.t+ph);
+      ctx.lineTo(pad.l, pad.t+ph); ctx.closePath();
+      ctx.fillStyle=ds.fill; ctx.fill();
+    }
+    // end label
+    const lp=ds.pts[ds.pts.length-1];
+    const lx=pad.l+lp.t/tMax*pw, ly=pad.t+ph*(1-Math.max(0,Math.min(lp.v,yMax))/yMax);
+    ctx.fillStyle=ds.color; ctx.font='10px DM Mono, monospace'; ctx.textAlign='left';
+    ctx.fillText(ds.label, Math.min(lx-28, W-60), Math.max(ly-5, pad.t+10));
+  });
+  // axes
+  ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.lineWidth=0.5;
+  ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,pad.t+ph); ctx.lineTo(pad.l+pw,pad.t+ph); ctx.stroke();
+  // axis labels
+  ctx.fillStyle=text; ctx.font='10px DM Mono, monospace'; ctx.textAlign='center';
+  ctx.fillText('t (min)', pad.l+pw/2, H-1);
+  ctx.save(); ctx.translate(11,pad.t+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText(yLabel, 0, 0); ctx.restore();
+}
+
+// ══════ NEWTON ══════
+let nAnim=null, nT=0;
+function updateNewton(el){
+  if(el) syncSlider(el);
+  const T0=+document.getElementById('n_T0').value;
+  const Tm=+document.getElementById('n_Tm').value;
+  const k =+document.getElementById('n_k').value/100;
+  document.getElementById('n_T0v').textContent=T0;
+  document.getElementById('n_Tmv').textContent=Tm;
+  document.getElementById('n_kv').textContent=k.toFixed(2);
+  ['n_T0','n_Tm','n_k'].forEach(id=>syncSlider(document.getElementById(id)));
+  const pts=[];
+  for(let t=0;t<=60;t++) pts.push({t, v:Tm+(T0-Tm)*Math.exp(-k*t)});
+  const yMax=Math.max(Math.abs(T0),Math.abs(Tm),1)*1.1+5;
+  drawChart('n_chart',[
+    {pts, color:'#e85d2f', label:'T(t)', fill:'rgba(232,93,47,.06)'}
+  ], 60, 'T (°C)', yMax);
+  startNewtonAnim(T0,Tm,k);
+}
+
+function startNewtonAnim(T0,Tm,k){
+  if(nAnim) cancelAnimationFrame(nAnim);
+  nT=0;
+  const c=document.getElementById('n_anim');
+  const ctx=c.getContext('2d');
+  function resize(){ c.width=c.offsetWidth||400; c.height=c.offsetHeight||210; }
+  resize();
+  function tempColor(T){
+    const hot=[232,93,47], cold=[91,155,213];
+    const range=Math.abs(T0-Tm)||1;
+    const frac=T0>Tm ? Math.max(0,Math.min(1,(T-Tm)/range)) : Math.max(0,Math.min(1,(Tm-T)/range));
+    const r=Math.round(hot[0]*frac+cold[0]*(1-frac));
+    const g=Math.round(hot[1]*frac+cold[1]*(1-frac));
+    const b=Math.round(hot[2]*frac+cold[2]*(1-frac));
+    return [`rgb(${r},${g},${b})`, frac];
+  }
+  const particles=Array.from({length:14},(_,i)=>({
+    angle: i/14*Math.PI*2, dist:0, speed: 0.6+Math.random()*0.4
+  }));
+  function frame(){
+    const W=c.width, H=c.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#1e1e24'; ctx.fillRect(0,0,W,H);
+    const T=Tm+(T0-Tm)*Math.exp(-k*nT);
+    const [col, frac]=tempColor(T);
+    const cx=W/2, cy=H/2, R=52;
+    // glow
+    const grd=ctx.createRadialGradient(cx,cy,R*0.3,cx,cy,R*1.6);
+    grd.addColorStop(0, col.replace('rgb','rgba').replace(')',',0.15)'));
+    grd.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(cx,cy,R*1.6,0,Math.PI*2); ctx.fill();
+    // object
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.fillStyle=col; ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; ctx.stroke();
+    // temp text
+    ctx.fillStyle='rgba(255,255,255,.9)'; ctx.font='bold 15px DM Mono, monospace';
+    ctx.textAlign='center'; ctx.fillText(T.toFixed(1)+'°C', cx, cy+6);
+    // particles
+    const nP=Math.round(frac*12);
+    particles.forEach((p,i)=>{
+      if(i>=nP){p.dist=0;return}
+      p.dist=(p.dist+p.speed)%42;
+      const px=cx+Math.cos(p.angle+nT*0.4)*( R+8+p.dist);
+      const py=cy+Math.sin(p.angle+nT*0.4)*(R+8+p.dist);
+      const a=Math.max(0,1-p.dist/42);
+      ctx.beginPath(); ctx.arc(px,py,2.2,0,Math.PI*2);
+      ctx.fillStyle=col.replace('rgb','rgba').replace(')',`,${(a*0.8).toFixed(2)})`);
+      ctx.fill();
+    });
+    // labels
+    ctx.fillStyle='#6a6865'; ctx.font='11px DM Mono, monospace'; ctx.textAlign='left';
+    ctx.fillText(`Tₘ = ${Tm}°C`, 10, 16);
+    ctx.textAlign='right'; ctx.fillText(`t = ${nT.toFixed(1)} min`, W-10, H-8);
+    nT+=0.05; if(nT>60) nT=0;
+    nAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ══════ VERHULST ══════
+let vAnim=null, vT=0;
+const vPts=Array.from({length:120},()=>({x:Math.random(),y:Math.random()}));
+
+function updateVerhulst(el){
+  if(el) syncSlider(el);
+  const P0=+document.getElementById('v_P0').value;
+  const K =+document.getElementById('v_K').value;
+  const r =+document.getElementById('v_r').value/100;
+  document.getElementById('v_P0v').textContent=P0;
+  document.getElementById('v_Kv').textContent=K;
+  document.getElementById('v_rv').textContent=r.toFixed(2);
+  ['v_P0','v_K','v_r'].forEach(id=>syncSlider(document.getElementById(id)));
+  const pts=[], kLine=[];
+  for(let t=0;t<=80;t++){
+    const P=K*P0/(P0+(K-P0)*Math.exp(-r*t));
+    pts.push({t,v:P}); kLine.push({t,v:K});
+  }
+  drawChart('v_chart',[
+    {pts, color:'#4caf7d', label:'P(t)', fill:'rgba(76,175,125,.07)'},
+    {pts:kLine, color:'rgba(186,117,23,.5)', label:'K'}
+  ], 80, 'P', K*1.15);
+  startVerhulstAnim(P0,K,r);
+}
+
+function startVerhulstAnim(P0,K,r){
+  if(vAnim) cancelAnimationFrame(vAnim);
+  vT=0;
+  const c=document.getElementById('v_anim');
+  const ctx=c.getContext('2d');
+  function frame(){
+    const W=c.width=c.offsetWidth||400, H=c.height=c.offsetHeight||210;
+    ctx.fillStyle='#1e1e24'; ctx.fillRect(0,0,W,H);
+    const P=K*P0/(P0+(K-P0)*Math.exp(-r*vT));
+    const frac=Math.min(1,P/K);
+    const nShow=Math.round(frac*vPts.length);
+    for(let i=0;i<nShow;i++){
+      const density=i/vPts.length;
+      const gr=Math.round(90+density*120);
+      ctx.beginPath(); ctx.arc(vPts[i].x*W, vPts[i].y*H, 3.5, 0, Math.PI*2);
+      ctx.fillStyle=`rgba(30,${gr},60,0.85)`; ctx.fill();
+    }
+    // K bar
+    const bw=W-40;
+    ctx.fillStyle='rgba(255,255,255,.06)'; ctx.beginPath();
+    ctx.roundRect(20,H-22,bw,8,4); ctx.fill();
+    ctx.fillStyle='#4caf7d'; ctx.beginPath();
+    ctx.roundRect(20,H-22,bw*frac,8,4); ctx.fill();
+    ctx.fillStyle='#6a6865'; ctx.font='10px DM Mono, monospace'; ctx.textAlign='left';
+    ctx.fillText(`P = ${Math.round(P)}  /  K = ${K}`, 20, H-28);
+    ctx.textAlign='right'; ctx.fillText(`t = ${vT.toFixed(1)}`, W-10, 16);
+    vT+=0.12; if(vT>80) vT=0;
+    vAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ══════ TANQUES ══════
+let tAnim=null, tTime=0, pX=null, pDir=1;
+
+function updateTanks(el){
+  if(el) syncSlider(el);
+  const Q10=+document.getElementById('t_Q1').value;
+  const Q20=+document.getElementById('t_Q2').value;
+  const r  =+document.getElementById('t_r').value;
+  document.getElementById('t_Q1v').textContent=Q10;
+  document.getElementById('t_Q2v').textContent=Q20;
+  document.getElementById('t_rv').textContent=r;
+  ['t_Q1','t_Q2','t_r'].forEach(id=>syncSlider(document.getElementById(id)));
+  const V=100, C1=(Q10+Q20)/2, C2=(Q10-Q20)/2, lam=-2*r/V;
+  const pts1=[], pts2=[];
+  for(let t=0;t<=60;t++){
+    const e=Math.exp(lam*t);
+    pts1.push({t,v:Math.max(0,C1+C2*e)});
+    pts2.push({t,v:Math.max(0,C1-C2*e)});
+  }
+  const yMax=Math.max(Q10,Q20,10)*1.15;
+  drawChart('t_chart',[
+    {pts:pts1, color:'#5b9bd5', label:'Q₁(t)', fill:'rgba(91,155,213,.07)'},
+    {pts:pts2, color:'#e8a23b', label:'Q₂(t)', fill:'rgba(232,162,59,.07)'}
+  ], 60, 'Q (g)', yMax);
+  startTanksAnim(Q10,Q20,r,C1,C2,lam);
+}
+
+function startTanksAnim(Q10,Q20,r,C1,C2,lam){
+  if(tAnim) cancelAnimationFrame(tAnim);
+  tTime=0; pX=null; pDir=1;
+  const c=document.getElementById('t_anim');
+  const ctx=c.getContext('2d');
+  const Qmax=Math.max(Q10+Q20,10);
+  // flowing particles
+  const flowPts=Array.from({length:6},(_,i)=>({phase:i/6}));
+
+  function frame(){
+    const W=c.width=c.offsetWidth||400, H=c.height=c.offsetHeight||210;
+    ctx.fillStyle='#1e1e24'; ctx.fillRect(0,0,W,H);
+    const e=Math.exp(lam*tTime);
+    const Q1=Math.max(0,C1+C2*e), Q2=Math.max(0,C1-C2*e);
+    const f1=Math.min(1,Q1/Qmax), f2=Math.min(1,Q2/Qmax);
+
+    const tw=90, th=130, ty=42;
+    const t1x=W*0.12, t2x=W-tw-W*0.12;
+    const pipeY=ty+th*0.55;
+
+    function tankFillColor(f){
+      const r1=Math.round(30+f*30), g1=Math.round(60+f*100), b1=Math.round(120+f*80);
+      return `rgba(${r1},${g1},${b1},0.9)`;
+    }
+    function drawTank(tx,f,label,val){
+      // shell
+      ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=1;
+      ctx.strokeRect(tx,ty,tw,th);
+      // fill
+      const fh=th*f;
+      ctx.fillStyle=tankFillColor(f);
+      ctx.fillRect(tx+1, ty+th-fh, tw-2, fh);
+      // label top
+      ctx.fillStyle='#8a8880'; ctx.font='10px DM Mono, monospace'; ctx.textAlign='center';
+      ctx.fillText(label, tx+tw/2, ty-6);
+      // value inside
+      ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='bold 11px DM Mono, monospace';
+      ctx.fillText(val.toFixed(1)+'g', tx+tw/2, ty+th+14);
+    }
+    drawTank(t1x, f1, 'Tanque 1', Q1);
+    drawTank(t2x, f2, 'Tanque 2', Q2);
+
+    // pipe
+    ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(t1x+tw, pipeY); ctx.lineTo(t2x, pipeY); ctx.stroke();
+
+    // flow particles along pipe
+    const pLen=t2x-(t1x+tw);
+    flowPts.forEach(p=>{
+      const phase=(p.phase + tTime*0.03)%1;
+      const px=(t1x+tw)+phase*pLen;
+      const frac=(Q1-Q2)/Qmax;
+      const alpha=Math.abs(frac)*0.9+0.2;
+      ctx.beginPath(); ctx.arc(px, pipeY, 3, 0, Math.PI*2);
+      ctx.fillStyle=frac>=0?`rgba(91,155,213,${alpha.toFixed(2)})`:`rgba(232,162,59,${alpha.toFixed(2)})`;
+      ctx.fill();
+    });
+
+    // inlet arrow (left of tank 1)
+    const inX=t1x-28;
+    ctx.strokeStyle='rgba(232,162,59,.6)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(inX,ty+40); ctx.lineTo(t1x-1,ty+40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(t1x-6,ty+36); ctx.lineTo(t1x-1,ty+40); ctx.lineTo(t1x-6,ty+44); ctx.stroke();
+    ctx.fillStyle='rgba(232,162,59,.7)'; ctx.font='9px DM Mono, monospace'; ctx.textAlign='center';
+    ctx.fillText('entrada', inX+12, ty+32);
+
+    // outlet arrow (right of tank 2)
+    const outX=t2x+tw+28;
+    ctx.strokeStyle='rgba(91,155,213,.6)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(t2x+tw+1,pipeY+30); ctx.lineTo(outX,pipeY+30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(outX-4,pipeY+26); ctx.lineTo(outX,pipeY+30); ctx.lineTo(outX-4,pipeY+34); ctx.stroke();
+    ctx.fillStyle='rgba(91,155,213,.7)'; ctx.font='9px DM Mono, monospace'; ctx.textAlign='center';
+    ctx.fillText('salida', outX-6, pipeY+22);
+
+    // time
+    ctx.fillStyle='#6a6865'; ctx.font='10px DM Mono, monospace'; ctx.textAlign='right';
+    ctx.fillText(`t = ${tTime.toFixed(1)} min`, W-10, 16);
+    tTime+=0.08; if(tTime>60) tTime=0;
+    tAnim=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// ─── Init ───
+window.addEventListener('DOMContentLoaded', ()=>{
+  renderMath();
+  // init sliders gradient
+  document.querySelectorAll('input[type=range]').forEach(syncSlider);
+  updateNewton();
+  updateVerhulst();
+  updateTanks();
+});
+window.addEventListener('resize', ()=>{
+  updateNewton(); updateVerhulst(); updateTanks();
+});
+</script>
+</body>
+</html>
